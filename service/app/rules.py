@@ -18,15 +18,23 @@ class Promo:
     now_price: float
 
 
-def discount_pct(promo: Promo) -> float:
-    """Percentage markdown from was→now.
+def _raw_discount_pct(promo: Promo) -> float:
+    """Unrounded percentage markdown from was→now — the true compliance value."""
+    return (promo.was_price - promo.now_price) / promo.was_price * 100
 
-    BUG (PPCS-001): rounds to a whole percent *before* the threshold check, so a
-    4.6% discount becomes 5% and wrongly clears the genuine-discount bar.
+
+def discount_pct(promo: Promo) -> int:
+    """Rounded whole-percent markdown, for display only.
+
+    Per api-contract.md this is the rounded display value; it must NOT be used
+    as the threshold gate (that is what PPCS-001 got wrong). Compliance decisions
+    use the unrounded markdown via `is_was_now_compliant`.
     """
-    return round((promo.was_price - promo.now_price) / promo.was_price * 100)
+    return round(_raw_discount_pct(promo))
 
 
 def is_was_now_compliant(promo: Promo) -> bool:
-    """A was/now promo is compliant only if the markdown clears MIN_DISCOUNT_PCT."""
-    return discount_pct(promo) >= MIN_DISCOUNT_PCT
+    """A was/now promo is compliant only if the *unrounded* markdown clears
+    MIN_DISCOUNT_PCT — so a marginal 4.6% discount does not round up past the bar.
+    """
+    return _raw_discount_pct(promo) >= MIN_DISCOUNT_PCT
