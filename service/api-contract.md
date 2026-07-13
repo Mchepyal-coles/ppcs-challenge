@@ -114,6 +114,17 @@ duration rule is not evaluated. When present, a promo must span at least 7
 calendar days (inclusive) to pass the duration rule. The response adds a
 `duration_compliant` boolean alongside `was_now_compliant`.
 
+**Implemented (PPCS-006).** Details pinned by the tests:
+- Duration is counted **inclusively**: `days = (end_date - start_date) + 1`, so
+  `2026-07-13`→`2026-07-19` is a 7-day (compliant) span and `2026-07-13`→
+  `2026-07-18` is a 6-day (non-compliant) span. The threshold is `MIN_DAYS = 7`.
+- The rule fires **only when both dates are supplied**. If either is missing,
+  `duration_compliant` is **omitted entirely** (not `null`), preserving the
+  stable date-less response shape.
+- `was_now_compliant` and `duration_compliant` are independent — a promo may
+  pass one and fail the other, and both results are reported separately.
+- An `end_date` before `start_date` is non-compliant, never an error.
+
 ### `/validate` request — multi-buy fields (PPCS-010)
 
 ```json
