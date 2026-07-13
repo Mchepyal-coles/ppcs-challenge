@@ -50,10 +50,22 @@ unrounded markdown internally; do not use `discount_pct` as the threshold gate.
 | Status | Condition |
 |--------|-----------|
 | `422`  | Missing or wrong-type fields (FastAPI/Pydantic default) |
+| `400`  | Invalid price relationship (PPCS-004): `was_price ≤ 0`, `now_price < 0`, `now_price > was_price` |
 
-PPCS-004 adds explicit `400` rejections for invalid price relationships
-(`was_price ≤ 0`, `now_price < 0`, `now_price > was_price`). Once that ticket
-is implemented, document the error body shape here.
+**400 error body** (`application/json`) — FastAPI wraps the detail under `detail`:
+
+```json
+{
+  "detail": {
+    "reason_code": "<was_price_not_positive | now_price_negative | now_exceeds_was>",
+    "message": "<human-readable, price-value-free>"
+  }
+}
+```
+
+`reason_code` is stable and machine-readable; the body never echoes the
+submitted price values. `now_price == was_price` is **valid** (a 0% promo that
+is simply non-compliant), not a 400.
 
 ---
 

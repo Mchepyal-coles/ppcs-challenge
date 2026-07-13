@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -27,8 +27,27 @@ def workbench() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+def _reject_invalid_prices(promo: PromoIn) -> None:
+    """PPCS-004: reject impossible price relationships with a 400 + reason code.
+
+    A bad input must not be scored as a normal pass/fail verdict. Reason codes
+    are stable and machine-readable so callers (and the workbench) can branch on
+    them; no price values are echoed into the error body.
+    """
+    if promo.was_price <= 0:
+        reason_code, message = "was_price_not_positive", "was_price must be greater than 0"
+    elif promo.now_price < 0:
+        reason_code, message = "now_price_negative", "now_price must not be negative"
+    elif promo.now_price > promo.was_price:
+        reason_code, message = "now_exceeds_was", "now_price must not exceed was_price"
+    else:
+        return
+    raise HTTPException(status_code=400, detail={"reason_code": reason_code, "message": message})
+
+
 @app.post("/validate")
 def validate(promo: PromoIn) -> dict:
+    _reject_invalid_prices(promo)
     p = Promo(promo.sku, promo.was_price, promo.now_price)
     return {
         "sku": p.sku,
