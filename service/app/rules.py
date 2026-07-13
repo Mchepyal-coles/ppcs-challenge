@@ -38,3 +38,22 @@ def is_was_now_compliant(promo: Promo) -> bool:
     MIN_DISCOUNT_PCT — so a marginal 4.6% discount does not round up past the bar.
     """
     return _raw_discount_pct(promo) >= MIN_DISCOUNT_PCT
+
+
+#: Stable machine-readable rule identifier for the was/now discount rule.
+RULE_WAS_NOW = "was_now"
+
+
+def rule_failures(promo: Promo) -> list[dict[str, str]]:
+    """PPCS-024: structured, machine-readable reasons for each failed rule.
+
+    Returns one {"rule_id", "reason_code"} entry per failing rule; an empty list
+    when the promo passes every rule. Reason codes are stable identifiers, not
+    prose — callers key on them, so keep them boring and unchanged over time.
+    """
+    failures: list[dict[str, str]] = []
+    if not is_was_now_compliant(promo):
+        failures.append(
+            {"rule_id": RULE_WAS_NOW, "reason_code": "discount_below_threshold"}
+        )
+    return failures

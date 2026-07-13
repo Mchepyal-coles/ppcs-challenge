@@ -85,10 +85,10 @@ These fields and endpoints are added by backlog tickets. The shape is not yet
 implemented — do not invent a conflicting shape before the relevant ticket is
 dispatched.
 
-### `/validate` response — `failures` array (PPCS-024, PPCS-040)
+### `/validate` response — `failures` array (PPCS-024 ✅ implemented, PPCS-040 UI)
 
-When a promo fails one or more rules, the response may include a `failures`
-array of structured reason objects:
+**Implemented in PPCS-024.** When a promo fails one or more rules, the response
+includes a `failures` array of structured reason objects:
 
 ```json
 {
