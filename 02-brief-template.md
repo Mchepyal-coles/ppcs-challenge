@@ -75,6 +75,42 @@ Before dispatching, ask:
 
 If the answer is no, split the ticket or tighten the brief.
 
+## Context Budget Checklist
+
+Run this before every dispatch. A bloated context raises cost, hides the
+agent's reasoning trail, and makes the PR harder to review.
+
+**What to include**
+- [ ] The ticket and its acceptance criteria.
+- [ ] Only the files, tests, and docs the agent must read or edit.
+- [ ] One prior trace or PR *if* it directly informs this ticket — not a history dump.
+- [ ] The relevant API contract section *if* the ticket touches an endpoint.
+- [ ] The specific Databricks object or MCP tool name — not a broad catalog.
+
+**What to exclude**
+- [ ] Files from unrelated tickets or previous rounds.
+- [ ] Full directory listings when a single file path suffices.
+- [ ] Stale traces or closed PRs that are no longer the reference.
+- [ ] Exploratory Q&A from a side investigation — summarise the conclusion instead.
+- [ ] Any payload, credential, or query result that is not required for the change.
+
+**Reset between unrelated tickets**
+- [ ] Start a fresh session (or clear context) when moving to a new ticket.
+- [ ] Do not carry forward assumptions, partial plans, or stale file reads from
+  the previous run.
+- [ ] If the agent references something from an earlier ticket, treat that as a
+  context-leak signal and reset.
+
+**Cost and reviewability check**
+- [ ] Could the agent complete this ticket with half the context? If yes, trim it.
+- [ ] Is every included file something you would show a human reviewer as
+  evidence? If not, exclude it.
+- [ ] Larger context = higher token cost *and* a longer agent trajectory to audit.
+  Lean context is cheaper and produces shorter, more focused traces.
+- [ ] If you cannot explain in one sentence why each item is in context, remove it.
+
+---
+
 ## Examples
 
 ### Round 1: Small Bug
