@@ -1,7 +1,6 @@
 """Promotional pricing compliance rules.
 
-Deliberately small and a little flawed — this is the surface the challenge
-backlog acts on. PPCS-001 lives in `discount_pct` below.
+Deliberately small — this is the surface the challenge backlog acts on.
 """
 from __future__ import annotations
 
@@ -19,12 +18,12 @@ class Promo:
 
 
 def discount_pct(promo: Promo) -> float:
-    """Percentage markdown from was→now.
+    """Exact percentage markdown from was→now.
 
-    BUG (PPCS-001): rounds to a whole percent *before* the threshold check, so a
-    4.6% discount becomes 5% and wrongly clears the genuine-discount bar.
+    The threshold check must run against the true markdown — rounding here would
+    let a marginal 4.6% discount clear the 5% genuine-discount bar (PPCS-001).
     """
-    return round((promo.was_price - promo.now_price) / promo.was_price * 100)
+    return (promo.was_price - promo.now_price) / promo.was_price * 100
 
 
 def is_was_now_compliant(promo: Promo) -> bool:
